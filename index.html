@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quản lý key AULA F75</title>
+<style>
+:root{--bg:#0b0b0f;--card:#17171d;--line:#2a2a33;--text:#f2f2f5;--mut:#9a9aa6;--accent:#eba843;--ok:#4ade80;--bad:#f87171;--warn:#eba843}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:24px;margin:8px 0 4px}
+h2{font-size:19px;margin:0 0 16px}
+p.sub{color:var(--mut);margin:0 0 16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-bottom:16px}
+.row{display:flex;gap:12px;flex-wrap:wrap}
+.row>*{flex:1 1 140px;min-width:0}
+label{display:block;color:var(--mut);font-size:14px;margin:0 0 6px}
+input{width:100%;background:#0b0b0f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:13px 14px;font-size:16px;margin-bottom:12px}
+input:focus{outline:1px solid var(--accent)}
+button{font:inherit;cursor:pointer;color:var(--text);background:transparent;border:1px solid var(--line);border-radius:8px;padding:8px 14px}
+button.primary{width:100%;background:var(--accent);color:#111;border:0;font-weight:600;padding:14px;border-radius:10px;font-size:17px}
+button.danger{color:var(--bad);border-color:#7a3a3a}
+button:disabled{opacity:.5}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;color:var(--mut);margin-bottom:16px;word-break:break-all}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+.chip.on{color:var(--accent);border-color:var(--accent)}
+.item{padding:14px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.k{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:19px;letter-spacing:.5px;margin-right:8px;word-break:break-all}
+.badge{display:inline-block;font-size:14px;padding:2px 10px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);white-space:nowrap}
+.badge.ok{color:var(--ok);border-color:var(--ok)}
+.badge.bad{color:var(--bad);border-color:var(--bad)}
+.meta{color:var(--mut);margin:6px 0 10px;word-break:break-all}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.center{text-align:center;padding:60px 0}
+textarea{width:100%;height:120px;background:#0b0b0f;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px;font:14px ui-monospace,monospace;margin-top:12px}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#222;border:1px solid var(--line);padding:10px 16px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;max-width:90%}
+#toast.show{opacity:1}
+.hide{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Quản lý key AULA F75</h1>
+  <p class="sub">Tạo hàng loạt key, mỗi người một key, thu hồi hoặc gỡ máy bất cứ lúc nào.</p>
+
+  <!-- Đăng nhập -->
+  <div id="login" class="card center hide">
+    <p>Đăng nhập bằng tài khoản quản trị</p>
+    <button class="primary" id="btnLogin">Đăng nhập với Google</button>
+  </div>
+
+  <!-- Trang quản trị -->
+  <div id="admin" class="hide">
+    <div class="top"><span id="email"></span><button id="btnLogout">Đăng xuất</button></div>
+
+    <div class="card">
+      <h2>Tạo key mới</h2>
+      <div class="row">
+        <div><label>Số key cần tạo</label><input id="count" type="number" min="1" max="200" value="5"></div>
+        <div><label>Số máy mỗi key</label><input id="maxDev" type="number" min="1" max="20" value="1"></div>
+      </div>
+      <div class="row">
+        <div><label>Hạn dùng (ngày)</label><input id="days" type="number" min="1" placeholder="Để trống = vĩnh viễn"></div>
+        <div><label>Ghi chú</label><input id="note" placeholder="Ví dụ: Tổ A"></div>
+      </div>
+      <button class="primary" id="btnCreate">Tạo key</button>
+      <div id="created" class="hide">
+        <textarea id="createdText" readonly></textarea>
+        <button id="btnCopyAll" style="margin-top:8px">Sao chép tất cả key vừa tạo</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+        <h2 style="margin:0">Danh sách key</h2><button id="btnReload">Tải lại</button>
+      </div>
+      <input id="search" placeholder="Tìm theo key hoặc ghi chú">
+      <div class="chips" id="chips">
+        <button class="chip on" data-f="all">Tất cả</button>
+        <button class="chip" data-f="unused">Chưa dùng</button>
+        <button class="chip" data-f="used">Đã dùng</button>
+        <button class="chip" data-f="blocked">Khoá / hết hạn</button>
+      </div>
+      <div id="list"></div>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, doc, getDocs, writeBatch, updateDoc, deleteDoc, query, orderBy, Timestamp }
+  from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+/* ====== SỬA 2 DÒNG NÀY ====== */
+const firebaseConfig = {
+  apiKey: "AIzaSyBjmfv8vGlzCQxT1m5BeBr-5pRBIJdjiPk",
+  authDomain: "aula-win60.firebaseapp.com",
+  projectId: "aula-win60",
+  appId: "1:39291180372:web:e7c50de87ab530d1c8a4c1"
+};
+const ADMIN_EMAIL = "ngot31673@gmail.com";   // chỉ để ẩn/hiện giao diện; quyền thật do firestore.rules quyết định
+/* ============================ */
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+const $ = id => document.getElementById(id);
+let ALL = [], filter = "all";
+
+const toast = m => { const t=$("toast"); t.textContent=m; t.classList.add("show"); setTimeout(()=>t.classList.remove("show"),2200); };
+const esc = s => String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const copy = async txt => { try{ await navigator.clipboard.writeText(txt); toast("Đã sao chép"); }catch{ prompt("Sao chép:",txt); } };
+
+function genKey(){
+  const A="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";   // bỏ ký tự dễ nhầm I,O,0,1
+  const r=new Uint8Array(16); crypto.getRandomValues(r);
+  const s=[...r].map(b=>A[b%A.length]).join("");
+  return s.match(/.{4}/g).join("-");
+}
+const expMs = k => k.expiresAt ? k.expiresAt.toMillis() : null;
+function status(k){
+  if(k.locked) return {t:"Đã khoá",c:"bad",g:"blocked"};
+  const e=expMs(k); if(e && e<Date.now()) return {t:"Hết hạn",c:"bad",g:"blocked"};
+  const n=(k.devices||[]).length;
+  if(n>0) return {t:`Đã dùng ${n}/${k.maxDevices}`,c:"",g:"used"};
+  return {t:"Chưa dùng",c:"ok",g:"unused"};
+}
+function expText(k){
+  const e=expMs(k); if(!e) return "Vĩnh viễn";
+  return "HSD: "+new Date(e).toLocaleDateString("vi-VN");
+}
+
+async function load(){
+  $("list").innerHTML='<p class="sub">Đang tải…</p>';
+  try{
+    const snap=await getDocs(query(collection(db,"keys"),orderBy("createdAt","desc")));
+    ALL=snap.docs.map(d=>({id:d.id,...d.data()}));
+    render();
+  }catch(e){ $("list").innerHTML='<p class="sub">Lỗi tải: '+esc(e.message)+'</p>'; }
+}
+
+function render(){
+  const q=$("search").value.trim().toLowerCase();
+  const rows=ALL.filter(k=>{
+    const s=status(k);
+    if(filter!=="all" && s.g!==filter) return false;
+    return !q || k.id.toLowerCase().includes(q) || (k.note||"").toLowerCase().includes(q);
+  });
+  if(!rows.length){ $("list").innerHTML='<p class="sub">Không có key nào.</p>'; return; }
+  $("list").innerHTML=rows.map(k=>{
+    const s=status(k), devs=(k.devices||[]);
+    return `<div class="item">
+      <div><span class="k">${esc(k.id)}</span><span class="badge ${s.c}">${s.t}</span></div>
+      <div class="meta">${expText(k)}${devs.length?" | Máy: "+esc(devs.join(", ")):""}${k.note?" | "+esc(k.note):""}</div>
+      <div class="acts">
+        <button data-a="copy" data-id="${esc(k.id)}">Sao chép</button>
+        ${devs.length?`<button data-a="unbind" data-id="${esc(k.id)}">Gỡ máy</button>`:""}
+        <button data-a="lock" data-id="${esc(k.id)}">${k.locked?"Mở khoá":"Khoá"}</button>
+        <button class="danger" data-a="del" data-id="${esc(k.id)}">Xoá</button>
+      </div></div>`;
+  }).join("");
+}
+
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]"); if(!b) return;
+  const id=b.dataset.id, k=ALL.find(x=>x.id===id), r=doc(db,"keys",id);
+  try{
+    if(b.dataset.a==="copy") return copy(id);
+    if(b.dataset.a==="unbind"){ if(!confirm("Gỡ máy khỏi key "+id+"?")) return; await updateDoc(r,{devices:[]}); k.devices=[]; toast("Đã gỡ máy"); }
+    if(b.dataset.a==="lock"){ await updateDoc(r,{locked:!k.locked}); k.locked=!k.locked; toast(k.locked?"Đã khoá":"Đã mở khoá"); }
+    if(b.dataset.a==="del"){ if(!confirm("Xoá vĩnh viễn key "+id+"?")) return; await deleteDoc(r); ALL=ALL.filter(x=>x.id!==id); toast("Đã xoá"); }
+    render();
+  }catch(err){ toast("Lỗi: "+err.message); }
+});
+
+$("btnCreate").onclick=async()=>{
+  const n=Math.min(200,Math.max(1,+$("count").value||1));
+  const maxDevices=Math.min(20,Math.max(1,+$("maxDev").value||1));
+  const days=+$("days").value||0, note=$("note").value.trim();
+  const now=Date.now(), batch=writeBatch(db), made=new Set();
+  while(made.size<n) made.add(genKey());
+  made.forEach(key=>batch.set(doc(db,"keys",key),{
+    maxDevices, devices:[], locked:false, note,
+    createdAt:Timestamp.fromMillis(now),
+    expiresAt:days?Timestamp.fromMillis(now+days*864e5):null
+  }));
+  $("btnCreate").disabled=true;
+  try{
+    await batch.commit();
+    $("createdText").value=[...made].join("\n"); $("created").classList.remove("hide");
+    toast(`Đã tạo ${n} key`); await load();
+  }catch(e){ toast("Lỗi: "+e.message); }
+  $("btnCreate").disabled=false;
+};
+$("btnCopyAll").onclick=()=>copy($("createdText").value);
+$("btnReload").onclick=load;
+$("search").oninput=render;
+$("chips").addEventListener("click",e=>{
+  const b=e.target.closest("button"); if(!b) return;
+  filter=b.dataset.f; document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("on",c===b)); render();
+});
+$("btnLogin").onclick=()=>signInWithPopup(auth,new GoogleAuthProvider()).catch(e=>toast(e.message));
+$("btnLogout").onclick=()=>signOut(auth);
+
+onAuthStateChanged(auth,u=>{
+  const ok=u&&u.email===ADMIN_EMAIL;
+  $("login").classList.toggle("hide",!!ok);
+  $("admin").classList.toggle("hide",!ok);
+  if(u&&!ok){ toast("Tài khoản này không có quyền"); signOut(auth); }
+  if(ok){ $("email").textContent=u.email; load(); }
+});
+</script>
+</body>
+</html>
